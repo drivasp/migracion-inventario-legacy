@@ -5,7 +5,7 @@ Migración de la base de datos `inventario_legacy` de MariaDB a Microsoft SQL Se
 | Carpeta | Contenido |
 |---|---|
 | `scripts/` | `01_inventario_legacy_sqlserver.sql` y `02_inventario_legacy_oracle.sql` |
-| `diagramas/` | Diagramas entidad-relación generados desde cada base con SchemaSpy |
+| `diagramas/` | Diagramas entidad-relación generados desde cada base con SQL Server Management Studio y Oracle Data Modeler |
 | `pruebas/` | Pruebas de la vista, el procedimiento, los triggers y las restricciones |
 | `original/` | Script original de MariaDB |
 
@@ -25,4 +25,4 @@ sqlcmd -S servidor -U usuario -I -b -f 65001 -i scripts/01_inventario_legacy_sql
 sqlplus system@//servidor:1521/FREEPDB1 @scripts/02_inventario_legacy_oracle.sql
 ```
 
-Probado en SQL Server 2022 y Oracle Database 26ai Free.
+Probado en Windows con SQL Server 2022 Developer (SSMS 22) y Oracle Database 26ai Free (SQL Developer 26.2).

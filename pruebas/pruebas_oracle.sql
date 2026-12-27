@@ -10,9 +10,20 @@ COLUMN cedula FORMAT A10
 PROMPT == 1. Vista (primeras 5 filas) ==
 SELECT * FROM vista_inventario ORDER BY id_producto FETCH FIRST 5 ROWS ONLY;
 PROMPT == 2. Procedimiento: ventas del cliente 1 ==
-VARIABLE c REFCURSOR
-EXEC consultar_ventas_cliente(1, :c)
-PRINT c
+DECLARE
+    c SYS_REFCURSOR;
+    v ventas%ROWTYPE;
+BEGIN
+    consultar_ventas_cliente(1, c);
+    DBMS_OUTPUT.PUT_LINE('id_venta  id_cliente  fecha                  total');
+    LOOP
+        FETCH c INTO v;
+        EXIT WHEN c%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE(RPAD(v.id_venta,10) || RPAD(v.id_cliente,12) || v.fecha || TO_CHAR(v.total,'99990.00'));
+    END LOOP;
+    CLOSE c;
+END;
+/
 PROMPT == 3. Triggers y columna calculada (ventas 1 y 2) ==
 DECLARE
     PROCEDURE m(p VARCHAR2) IS a NUMBER; b NUMBER;
