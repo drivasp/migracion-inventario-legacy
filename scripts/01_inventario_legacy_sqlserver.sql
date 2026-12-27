@@ -1,11 +1,3 @@
-/* =====================================================================
-   inventario_legacy: migración de MariaDB a Microsoft SQL Server
-   Requisitos: SQL Server 2016 SP1 o superior.
-   Ejecución:  SSMS (abrir y presionar F5), o bien
-               sqlcmd -S servidor -U usuario -I -b -f 65001 -i 01_inventario_legacy_sqlserver.sql
-   ATENCIÓN:   si ya existe una base llamada inventario_legacy, la elimina
-               y la vuelve a crear.
-   ===================================================================== */
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
@@ -18,13 +10,11 @@ BEGIN
     DROP DATABASE inventario_legacy;
 END;
 GO
--- utf8mb4_unicode_ci no distingue mayúsculas ni tildes: equivale a CI_AI.
 CREATE DATABASE inventario_legacy COLLATE Latin1_General_100_CI_AI_SC;
 GO
 USE inventario_legacy;
 GO
 
-/* ---------- 1. Tablas ---------- */
 CREATE TABLE dbo.categorias (
     id_categoria INT IDENTITY(1,1) NOT NULL,
     nombre       NVARCHAR(100)     NOT NULL,
@@ -91,13 +81,9 @@ CREATE TABLE dbo.detalle_venta (
 );
 GO
 
-/* ---------- 2. Índices ---------- */
--- MariaDB admite varios NULL en una columna UNIQUE; SQL Server solo uno.
--- El índice filtrado conserva el comportamiento original.
 CREATE UNIQUE INDEX uq_clientes_cedula ON dbo.clientes (cedula) WHERE cedula IS NOT NULL;
 CREATE INDEX idx_producto_nombre ON dbo.productos (nombre);
 CREATE INDEX idx_venta_fecha     ON dbo.ventas (fecha);
--- InnoDB indexa las claves foráneas automáticamente; SQL Server no.
 CREATE INDEX idx_productos_categoria ON dbo.productos (id_categoria);
 CREATE INDEX idx_productos_proveedor ON dbo.productos (id_proveedor);
 CREATE INDEX idx_ventas_cliente      ON dbo.ventas (id_cliente);
@@ -105,7 +91,6 @@ CREATE INDEX idx_detalle_venta       ON dbo.detalle_venta (id_venta);
 CREATE INDEX idx_detalle_producto    ON dbo.detalle_venta (id_producto);
 GO
 
-/* ---------- 3. Datos (75 registros, con sus identificadores originales) ---------- */
 SET IDENTITY_INSERT dbo.categorias ON;
 INSERT INTO dbo.categorias (id_categoria, nombre, descripcion) VALUES
 (1, N'Computación', N'Equipos'),
@@ -211,13 +196,11 @@ INSERT INTO dbo.detalle_venta (id_detalle, id_venta, id_producto, cantidad, prec
 SET IDENTITY_INSERT dbo.detalle_venta OFF;
 GO
 
--- Total de cada venta, igual que en el script original.
 UPDATE v
 SET total = (SELECT COALESCE(SUM(d.subtotal), 0) FROM dbo.detalle_venta AS d WHERE d.id_venta = v.id_venta)
 FROM dbo.ventas AS v;
 GO
 
-/* ---------- 4. Vista ---------- */
 CREATE VIEW dbo.vista_inventario
 AS
 SELECT p.id_producto, p.nombre, c.nombre AS categoria, p.stock, p.precio, p.stock * p.precio AS valor
@@ -225,7 +208,6 @@ FROM dbo.productos AS p
 JOIN dbo.categorias AS c ON p.id_categoria = c.id_categoria;
 GO
 
-/* ---------- 5. Procedimiento almacenado ---------- */
 CREATE PROCEDURE dbo.consultar_ventas_cliente
     @p_cliente INT
 AS
@@ -238,9 +220,6 @@ BEGIN
 END;
 GO
 
-/* ---------- 6. Triggers ----------
-   En SQL Server el trigger se dispara una vez por sentencia, no por fila.
-   Por eso se agrupan las filas de inserted y deleted. */
 CREATE TRIGGER dbo.trg_detalle_insert ON dbo.detalle_venta AFTER INSERT
 AS
 BEGIN
@@ -279,7 +258,6 @@ BEGIN
 END;
 GO
 
-/* ---------- 7. Verificación ---------- */
 SELECT 'categorias' AS tabla, COUNT(*) AS registros FROM dbo.categorias
 UNION ALL SELECT 'proveedores',   COUNT(*) FROM dbo.proveedores
 UNION ALL SELECT 'clientes',      COUNT(*) FROM dbo.clientes

@@ -1,5 +1,3 @@
--- Pruebas de funcionamiento en Oracle (SQL*Plus o SQL Developer, usuario SYSTEM en la PDB).
--- Todo se revierte con ROLLBACK: los datos no cambian.
 SET DEFINE OFF SERVEROUTPUT ON FEEDBACK OFF LINESIZE 130 PAGESIZE 50 TAB OFF
 ALTER SESSION SET CURRENT_SCHEMA = inventario_legacy;
 ALTER SESSION SET NLS_TIMESTAMP_FORMAT = 'YYYY-MM-DD HH24:MI:SS';

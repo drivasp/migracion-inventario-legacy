@@ -1,5 +1,3 @@
-/* Pruebas de funcionamiento en SQL Server.
-   Todo se ejecuta en transacciones que se revierten: los datos no cambian. */
 SET NOCOUNT ON; SET QUOTED_IDENTIFIER ON;
 USE inventario_legacy;
 GO
